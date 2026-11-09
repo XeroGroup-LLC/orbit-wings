@@ -118,7 +118,9 @@ func (re *RequestError) asFilesystemError() (int, string) {
 	if err == nil {
 		return 0, ""
 	}
-	if filesystem.IsErrorCode(err, filesystem.ErrNotExist) ||
+	// Filesystem calls return the raw ufs error for a missing path, not a filesystem.Error.
+	if errors.Is(err, ufs.ErrNotExist) ||
+		filesystem.IsErrorCode(err, filesystem.ErrNotExist) ||
 		filesystem.IsErrorCode(err, filesystem.ErrCodePathResolution) ||
 		strings.Contains(err.Error(), "resolves to a location outside the server root") {
 		return http.StatusNotFound, "The requested resources was not found on the system."

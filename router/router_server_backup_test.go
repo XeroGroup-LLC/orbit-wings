@@ -360,3 +360,12 @@ func setBackupRestoreAllowlist(t *testing.T, entries []string) {
 	next.System.Backups.RestoreHostAllowlist = entries
 	config.Set(&next)
 }
+
+// Addon methods on the interfaces; the backup flows under test never use them.
+func (backupTestRemoteClient) GetFirewallRules(context.Context, string) ([]remote.Rule, error) {
+	return nil, nil
+}
+
+func (backupTestEnvironment) GetLocalIP(context.Context) (string, error) {
+	return "", nil
+}

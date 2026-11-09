@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.13.4
+### Changed
+* Updated to upstream Wings v1.13.4, including its security fixes.
+
+### Fixed
+* Requesting a file or directory that does not exist now returns 404 instead of 500.
+* The reported version no longer has a duplicated `v` prefix.
+
 ## v1.12.3
 ### Fixed
 * Support properly restricting configuration in egg templating
