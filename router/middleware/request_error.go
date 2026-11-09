@@ -10,6 +10,7 @@ import (
 	"github.com/apex/log"
 	"github.com/gin-gonic/gin"
 
+	"github.com/pterodactyl/wings/internal/ufs"
 	"github.com/pterodactyl/wings/server"
 	"github.com/pterodactyl/wings/server/filesystem"
 )
@@ -117,7 +118,9 @@ func (re *RequestError) asFilesystemError() (int, string) {
 	if err == nil {
 		return 0, ""
 	}
-	if filesystem.IsErrorCode(err, filesystem.ErrNotExist) ||
+	// Filesystem calls return the raw ufs error for a missing path, not a filesystem.Error.
+	if errors.Is(err, ufs.ErrNotExist) ||
+		filesystem.IsErrorCode(err, filesystem.ErrNotExist) ||
 		filesystem.IsErrorCode(err, filesystem.ErrCodePathResolution) ||
 		strings.Contains(err.Error(), "resolves to a location outside the server root") {
 		return http.StatusNotFound, "The requested resources was not found on the system."
@@ -127,6 +130,9 @@ func (re *RequestError) asFilesystemError() (int, string) {
 	}
 	if filesystem.IsErrorCode(err, filesystem.ErrCodeIsDirectory) || strings.Contains(err.Error(), "filesystem: is a directory") {
 		return http.StatusBadRequest, "Cannot perform that action: file is a directory."
+	}
+	if errors.Is(err, ufs.ErrNotRegular) {
+		return http.StatusBadRequest, "Cannot perform that action: not a regular file."
 	}
 	if filesystem.IsErrorCode(err, filesystem.ErrCodeDiskSpace) || strings.Contains(err.Error(), "filesystem: not enough disk space") {
 		return http.StatusBadRequest, "There is not enough disk space available to perform that action."
