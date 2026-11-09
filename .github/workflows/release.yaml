@@ -27,7 +27,10 @@ jobs:
           GOARCH=arm64 go build -o dist/wings_linux_arm64 -v -trimpath -ldflags="-s -w -X github.com/pterodactyl/wings/system.Version=${GITHUB_REF_NAME#v}" github.com/pterodactyl/wings
           chmod 755 dist/wings_linux_arm64
 
+      # GITHUB_TOKEN cannot push commits that touch workflow files, so a release that
+      # changes one has its branch pushed by hand instead of failing here.
       - name: Create release branch
+        continue-on-error: true
         env:
           VERSION: ${{ github.ref_name }}
         run: |
