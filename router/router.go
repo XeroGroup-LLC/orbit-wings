@@ -155,6 +155,11 @@ func Configure(m *wserver.Manager, client remote.Client) *gin.Engine {
 			files.POST("/pull-from", postServerPullFromServer)
 			files.GET("/pull-from/:job", getServerPullFromServer)
 			files.DELETE("/pull-from/:job", deleteServerPullFromServer)
+
+			// SFTP/FTP imports used by the Server Importer.
+			files.POST("/import-external", postServerImportExternal)
+			files.GET("/import-external/:job", getServerImportExternal)
+			files.DELETE("/import-external/:job", deleteServerImportExternal)
 		}
 
 		backup := server.Group("/backup")
