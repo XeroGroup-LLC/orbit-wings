@@ -149,6 +149,12 @@ func Configure(m *wserver.Manager, client remote.Client) *gin.Engine {
 			files.GET("/pull", middleware.RemoteDownloadEnabled(), getServerPullingFiles)
 			files.POST("/pull", middleware.RemoteDownloadEnabled(), postServerPullRemoteFile)
 			files.DELETE("/pull/:download", middleware.RemoteDownloadEnabled(), deleteServerPullRemoteFile)
+
+			// Panel-to-panel copies used by the Server Importer. Not gated on
+			// remote downloads: the source is always another Wings node.
+			files.POST("/pull-from", postServerPullFromServer)
+			files.GET("/pull-from/:job", getServerPullFromServer)
+			files.DELETE("/pull-from/:job", deleteServerPullFromServer)
 		}
 
 		backup := server.Group("/backup")
