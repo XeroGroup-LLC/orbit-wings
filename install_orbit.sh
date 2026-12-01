@@ -2,15 +2,8 @@
 
 set -e
 
-echo "Deteniendo Wings..."
-systemctl stop wings 2>/dev/null || true
-
-echo "Descargando Wings personalizado..."
-curl -L -o /usr/local/bin/wings https://raw.githubusercontent.com/MauRoblesss/orbit-wings/main/wings
-chmod +x /usr/local/bin/wings
-
-echo "Iniciando Wings..."
-systemctl start wings
+echo "Instalando la última versión de Wings personalizado..."
+curl -fsSL https://raw.githubusercontent.com/XeroHost/orbit-wings/main/update_orbit.sh | FORCE=1 bash
 
 echo "Instalando Nginx..."
 apt update -y
