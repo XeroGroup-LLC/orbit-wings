@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.13.6
+### Changed
+* Updated to upstream Wings v1.13.6 (includes v1.13.5), including its security fixes.
+* The file denylist is now enforced on file contents, directory listings, downloads, deletes, chmod, directory creation, compression/archives and SFTP; denylisted entries are hidden from listings.
+* `POST /api/transfers` now rejects transfer tokens issued before Wings started.
+* `wings configure` now takes the node's `allowed_mounts` from the Panel (the data directory stays local).
+
+### Fixed
+* Request error logs record only the URL path, no longer the query string (which could contain tokens).
+* Parser fixes for `.properties` files.
+
+### Added
+* `pull-from` and `import-external` file endpoints (panel-to-panel migration and SFTP/FTP imports).
+
 ## v1.13.4
 ### Changed
 * Updated to upstream Wings v1.13.4, including its security fixes.
