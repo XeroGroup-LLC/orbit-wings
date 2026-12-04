@@ -20,6 +20,7 @@ import (
 	"github.com/pkg/sftp"
 	"golang.org/x/crypto/ssh"
 
+	"github.com/pterodactyl/wings/internal/bandwidth"
 	"github.com/pterodactyl/wings/internal/ufs"
 	"github.com/pterodactyl/wings/router/middleware"
 	"github.com/pterodactyl/wings/server"
@@ -371,6 +372,8 @@ func postServerImportExternal(c *gin.Context) {
 		Username string                `json:"username"`
 		Password string                `json:"password"`
 		Entries  []externalImportEntry `json:"entries"`
+		// BandwidthLimitMbps is the panel's node-wide migration cap.
+		BandwidthLimitMbps *int64 `json:"bandwidth_limit_mbps"`
 	}
 	if err := c.ShouldBindJSON(&data); err != nil {
 		c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "Invalid import request: " + err.Error()})
@@ -391,6 +394,7 @@ func postServerImportExternal(c *gin.Context) {
 		c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "port is out of range."})
 		return
 	}
+	applyBandwidthLimit(data.BandwidthLimitMbps)
 	if len(data.Entries) == 0 {
 		c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "There is nothing to import."})
 		return
@@ -692,7 +696,7 @@ func copyExternalFile(ctx context.Context, s *server.Server, job *externalImport
 		mode = ufs.FileMode(m)
 	}
 
-	counter := &externalCounter{r: ctxReader{ctx: ctx, r: r}, job: job}
+	counter := &externalCounter{r: bandwidth.Reader(ctx, ctxReader{ctx: ctx, r: r}), job: job}
 	if err := s.Filesystem().Write(e.Destination, counter, size, mode); err != nil {
 		if counter.n == 0 && !counter.touched {
 			// Never reached the data (e.g. no disk space): nothing to retry.

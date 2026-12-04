@@ -158,6 +158,13 @@ func Configure(m *wserver.Manager, client remote.Client) *gin.Engine {
 			files.GET("/pull-from/:job", getServerPullFromServer)
 			files.DELETE("/pull-from/:job", deleteServerPullFromServer)
 
+			// Whole-server migrations used by the Server Importer: the source
+			// streams its files as one archive straight to the destination.
+			files.GET("/migrate-archive", getServerMigrateArchive)
+			files.POST("/migrate-from", postServerMigrateFrom)
+			files.GET("/migrate-from/:job", getServerMigrateFrom)
+			files.DELETE("/migrate-from/:job", deleteServerMigrateFrom)
+
 			// SFTP/FTP imports used by the Server Importer.
 			files.POST("/import-external", postServerImportExternal)
 			files.GET("/import-external/:job", getServerImportExternal)

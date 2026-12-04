@@ -14,6 +14,8 @@
 ### Added
 * `pull-from` and `import-external` file endpoints (panel-to-panel migration and SFTP/FTP imports).
 * `GET` and `POST /files/symlink` endpoints: read a symbolic link's target without following it, and create relative links that stay inside the server (the Server Importer uses them to copy links such as Wine's `dosdevices/c:` as links).
+* `migrate-archive` and `migrate-from` endpoints: a whole-server migration streams every file of the source as one archive, node to node, and runs inside Wings, independent of the browser. Empty folders and symbolic links are kept; denylisted files are not sent.
+* Node-wide bandwidth cap for migrations, sent by the panel (`bandwidth_limit_mbps`): incoming and outgoing traffic of migrations, `pull-from` copies and `import-external` imports on a node share one limit.
 
 ## v1.13.4
 ### Changed

@@ -76,6 +76,10 @@ type Archive struct {
 	// the archive.
 	SkipDenylisted bool
 
+	// IncludeDirectories adds an entry for every directory, so that empty ones
+	// are kept. Backups leave this off; migrations need an exact copy.
+	IncludeDirectories bool
+
 	// Progress wraps the writer of the archive to pass through the progress tracker.
 	Progress *progress.Progress
 
@@ -230,8 +234,9 @@ func (a *Archive) callback(opts ...walkFunc) walkFunc {
 		base = filepath.Base(a.BaseDirectory) + "/"
 	}
 	return func(dirfd int, name, relative string, d ufs.DirEntry) error {
-		// Skip directories because we are walking them recursively.
-		if d.IsDir() {
+		// Skip directories because we are walking them recursively, unless
+		// they were asked for (never the base directory itself).
+		if d.IsDir() && (!a.IncludeDirectories || relative == "" || relative == ".") {
 			return nil
 		}
 

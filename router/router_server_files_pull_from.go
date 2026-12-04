@@ -16,6 +16,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
+	"github.com/pterodactyl/wings/internal/bandwidth"
 	"github.com/pterodactyl/wings/internal/ufs"
 	"github.com/pterodactyl/wings/router/middleware"
 	"github.com/pterodactyl/wings/server"
@@ -204,6 +205,8 @@ func postServerPullFromServer(c *gin.Context) {
 		Mode         uint32 `json:"mode"`
 		SourceURL    string `json:"source_url"`
 		SourceToken  string `json:"source_token"`
+		// BandwidthLimitMbps is the panel's node-wide migration cap.
+		BandwidthLimitMbps *int64 `json:"bandwidth_limit_mbps"`
 	}
 	if err := c.ShouldBindJSON(&data); err != nil {
 		c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "Invalid pull-from request: " + err.Error()})
@@ -258,6 +261,8 @@ func postServerPullFromServer(c *gin.Context) {
 			return
 		}
 	}
+
+	applyBandwidthLimit(data.BandwidthLimitMbps)
 
 	ctx, cancel := context.WithCancel(s.Context())
 	job := &pullFromJob{
@@ -373,7 +378,7 @@ func pullFromWrite(ctx context.Context, dst *server.Server, job *pullFromJob, r 
 	if m := mode & 0o777; m != 0 {
 		fileMode = ufs.FileMode(m)
 	}
-	reader := pullFromCounter{r: ctxReader{ctx: ctx, r: r}, job: job}
+	reader := pullFromCounter{r: bandwidth.Reader(ctx, ctxReader{ctx: ctx, r: r}), job: job}
 	if err := dst.Filesystem().Write(dest, reader, expected, fileMode); err != nil {
 		return err
 	}

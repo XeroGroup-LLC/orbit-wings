@@ -222,6 +222,20 @@ func (fs *Filesystem) ExtractTransfer(ctx context.Context, r io.Reader) error {
 	})
 }
 
+// ExtractMigration extracts an uncompressed tar stream of another server's
+// files into this server's root, as sent by the source node during a
+// panel-to-panel migration. Files on this server's denylist are skipped.
+// onFile is called with the size of each regular file once it is written.
+func (fs *Filesystem) ExtractMigration(ctx context.Context, r io.Reader, onFile func(size int64)) error {
+	return fs.extractStream(ctx, extractStreamOptions{
+		Directory: "/",
+		FileName:  "migration",
+		Format:    archives.Tar{},
+		Reader:    r,
+		OnFile:    onFile,
+	})
+}
+
 type extractStreamOptions struct {
 	// The directory to extract the archive to.
 	Directory string
@@ -233,6 +247,9 @@ type extractStreamOptions struct {
 	Reader io.Reader
 	// KeepDenylist extracts files the denylist would otherwise skip.
 	KeepDenylist bool
+	// OnFile, if set, is called with the size of each regular file once it
+	// has been written.
+	OnFile func(size int64)
 }
 
 func (fs *Filesystem) extractStream(ctx context.Context, opts extractStreamOptions) error {
@@ -315,6 +332,9 @@ func (fs *Filesystem) extractStream(ctx context.Context, opts extractStreamOptio
 		// Update the file modification time to the one set in the archive.
 		if err := fs.Chtimes(p, f.ModTime(), f.ModTime()); err != nil {
 			return wrapError(err, opts.FileName)
+		}
+		if opts.OnFile != nil {
+			opts.OnFile(f.Size())
 		}
 		return nil
 	})
