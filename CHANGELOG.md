@@ -13,6 +13,7 @@
 
 ### Added
 * `pull-from` and `import-external` file endpoints (panel-to-panel migration and SFTP/FTP imports).
+* `GET` and `POST /files/symlink` endpoints: read a symbolic link's target without following it, and create relative links that stay inside the server (the Server Importer uses them to copy links such as Wine's `dosdevices/c:` as links).
 
 ## v1.13.4
 ### Changed

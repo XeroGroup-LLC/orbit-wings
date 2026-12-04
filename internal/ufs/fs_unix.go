@@ -611,6 +611,18 @@ func (fs *UnixFS) Readlinkat(dirfd int, name string) (string, error) {
 	}
 }
 
+// Readlink returns the target of the symbolic link name, without following it.
+// The link itself is resolved inside the filesystem; its target is returned as
+// stored and may point anywhere.
+func (fs *UnixFS) Readlink(name string) (string, error) {
+	dirfd, name, closeFd, err := fs.safePath(name)
+	defer closeFd()
+	if err != nil {
+		return "", err
+	}
+	return fs.Readlinkat(dirfd, name)
+}
+
 // Lstatat is like Lstat but allows passing an existing directory file
 // descriptor rather than needing to resolve one.
 func (fs *UnixFS) Lstatat(dirfd int, name string) (FileInfo, error) {
